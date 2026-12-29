@@ -106,14 +106,14 @@ body.modal-open{overflow:hidden}
 .plan-card:hover .plan-btn,.plan-card:active .plan-btn{background:var(--green);color:#fff}
 .index{background:var(--paper)}
 .index a{display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:13px;
-  min-height:68px;padding:10px 4px;border-bottom:1px solid var(--line);
+  min-height:58px;padding:8px 4px;border-bottom:1px solid var(--line);
   transition:background .18s,padding-left .18s}
 .index a:last-child{border-bottom:0}
 .index a:hover,.index a:active{background:#fff;padding-left:12px}
-.index .ico{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:#fff;
+.index .ico{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:#fff;
   color:var(--green);display:grid;place-items:center}
-.index .ico svg{width:23px;height:23px}
-.index .tt{font-family:var(--serif);font-weight:900;font-size:clamp(18px,5vw,24px);line-height:1.25}
+.index .ico svg{width:21px;height:21px}
+.index .tt{font-family:var(--serif);font-weight:900;font-size:clamp(17px,4.8vw,22px);line-height:1.25}
 .index .tt small{display:block;font-family:var(--sans);font-weight:500;font-size:12.5px;
   color:var(--ink2);margin-top:2px;line-height:1.45}
 .index .arr{font-family:var(--serif);font-size:21px;color:var(--green);transition:transform .18s}
@@ -121,8 +121,8 @@ body.modal-open{overflow:hidden}
 @media(min-width:900px){
   .hero-copy{padding-bottom:26px}
   .plan-card{padding:18px 22px 20px}
-  .index-in{display:grid;grid-template-columns:1fr 1fr}
-  .index a{min-height:92px;padding:16px 18px 16px 4px;border-bottom:0;border-right:1px solid var(--line)}
+  .index-in{display:grid;grid-template-columns:repeat(3,1fr)}
+  .index a{min-height:88px;padding:14px 16px 14px 4px;border-bottom:0;border-right:1px solid var(--line)}
   .index a:last-child{border-right:0}
   .index .tt small{font-size:13.5px}
 }
@@ -136,9 +136,9 @@ body.modal-open{overflow:hidden}
   .plan-ico{width:38px;height:38px}
   .plan-title{font-size:19px}
   .plan-btn{min-height:48px;margin-top:10px}
-  .index a{min-height:60px;padding-top:8px;padding-bottom:8px}
-  .index .ico{width:40px;height:40px}
-  .index .tt{font-size:18px}
+  .index a{min-height:52px;padding-top:6px;padding-bottom:6px}
+  .index .ico{width:36px;height:36px}
+  .index .tt{font-size:16.5px}
   .index .tt small{font-size:12px}
 }
 
@@ -439,6 +439,44 @@ body.modal-open{overflow:hidden}
 .myth-col.truth .t{color:var(--green)}
 @media(min-width:760px){.myth.open .myth-a{grid-template-columns:1fr 1.3fr}.myth-a{padding-left:60px}}
 
+
+/* ── 模組 4：Leo 推介（自己跟進嘅放盤） ── */
+.pick-card{background:var(--card);border:1.5px solid var(--line);border-top:5px solid var(--brass);
+  border-radius:16px;padding:24px 22px;margin-top:6px}
+.pick-tag{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.14em;color:#8a6524;
+  background:var(--brass-bg);border:1px solid #e7d9bd;border-radius:999px;padding:5px 12px}
+.pick-card h3{font-size:clamp(23px,6vw,30px);font-weight:900;margin-top:14px;line-height:1.35}
+.pick-loc{color:var(--ink2);font-size:14.5px;margin-top:5px}
+.pick-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:18px;
+  padding:16px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.pick-price .amt{font-family:var(--serif);font-weight:900;font-size:clamp(32px,8.5vw,42px);color:var(--green-d);line-height:1.1}
+.pick-price .psf{font-weight:900;color:var(--ink2);font-variant-numeric:tabular-nums}
+.pick-specs{display:grid;grid-template-columns:repeat(3,1fr);gap:0 20px}
+.pick-specs .cell{padding:14px 2px;border-bottom:1px solid var(--line)}
+.pick-specs .lab{font-size:12px;font-weight:900;letter-spacing:.16em;color:var(--brass)}
+.pick-specs .val{font-family:var(--serif);font-weight:900;font-size:19px;margin-top:4px}
+.pick-actions{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;margin-top:20px}
+.pick-actions .btn-wa{padding:15px 14px;font-size:15.5px}
+.btn-outline{display:flex;align-items:center;justify-content:center;min-height:52px;
+  border:1.5px solid var(--green);border-radius:12px;color:var(--green-d);
+  font-weight:900;font-size:15.5px;transition:background .18s,color .18s}
+.btn-outline:hover{background:var(--green);color:#fff}
+.pick-sec{margin-top:40px;border-top:2px solid var(--ink);padding-top:22px;position:relative}
+.pick-sec::before{content:"";position:absolute;top:-2px;left:0;width:104px;height:2px;background:var(--brass)}
+.pick-sec h3{font-size:21px;font-weight:900}
+.pick-sec .desc{color:var(--ink2);font-size:15px;margin-top:8px;line-height:1.65}
+.pick-sec .btn-wa{margin-top:16px;font-size:15.5px;padding:15px 18px}
+.blog-list{margin-top:18px;border-top:1px solid var(--line)}
+.blog-list a{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  min-height:56px;padding:12px 4px;border-bottom:1px solid var(--line);
+  transition:color .16s,padding-left .16s}
+.blog-list a:hover{color:var(--green);padding-left:12px}
+.blog-list .bt{font-family:var(--serif);font-weight:900;font-size:17px;line-height:1.4}
+.blog-list .bt small{display:block;font-family:var(--sans);font-weight:500;font-size:12.5px;color:var(--ink2);margin-top:2px}
+.blog-list .cnt{font-family:var(--serif);font-weight:900;font-size:20px;color:var(--green);white-space:nowrap}
+.blog-list .arr{color:var(--brass);flex:none}
+@media(max-width:520px){.pick-specs{grid-template-columns:1fr 1fr}.pick-actions{grid-template-columns:1fr}}
+
 /* ── footer：首頁一屏零滾動，footer 只喺各區／迷思畫面出現 ── */
 body[data-view="home"] footer{display:none}
 footer{border-top:2px solid var(--ink);padding:52px 0 calc(126px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -506,6 +544,11 @@ footer a{color:var(--green);font-weight:900}
       <a href="#myths">
         <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5A8.5 8.5 0 1 0 19.5 12H11V3.5Z"/><path d="M14.5 2.8A8.5 8.5 0 0 1 21.2 9.5H14.5V2.8Z"/></svg></span>
         <span class="tt">先睇參考資料<small>拆解按揭、成交時間同隱藏風險</small></span>
+        <span class="arr">→</span>
+      </a>
+      <a href="#picks">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9.5h11V10"/><path d="M10 19.5v-5h4v5"/></svg></span>
+        <span class="tt">Leo 推介<small>我自己跟進緊嘅放盤</small></span>
         <span class="arr">→</span>
       </a>
     </div></nav>
@@ -672,6 +715,68 @@ footer a{color:var(--green);font-weight:900}
   </div></section>
 </main>
 
+
+<!-- ═══ 模組 4：Leo 推介 ═══ -->
+<main class="view" id="view-picks">
+  <section class="module"><div class="wrap">
+    <a class="back" href="#home">← 返回首頁</a>
+    <div class="mod-head">
+      <div><h2>Leo 推介</h2>
+      <p class="lede">呢啲係我自己跟進緊嘅放盤，啱心水直接 WhatsApp 我傾。</p></div>
+    </div>
+    <div class="mod-body">
+      <article class="pick-card">
+        <span class="pick-tag">買盤推介 · 樓盤編號 MVD966</span>
+        <h3>In One Phase IB<br>3座（3A）高層 B 室</h3>
+        <p class="pick-loc">何文田 · 2 房 · 連露台</p>
+        <div class="pick-price">
+          <span class="amt">$1,860 萬</span>
+          <span class="psf">實用呎價 $32,291／呎</span>
+        </div>
+        <div class="pick-specs">
+          <div class="cell"><p class="lab">實用面積</p><p class="val">576 呎</p></div>
+          <div class="cell"><p class="lab">間隔</p><p class="val">2 房</p></div>
+          <div class="cell"><p class="lab">樓齡</p><p class="val">2 年</p></div>
+          <div class="cell"><p class="lab">座向</p><p class="val">西</p></div>
+          <div class="cell"><p class="lab">特色</p><p class="val">露台</p></div>
+          <div class="cell"><p class="lab">地區</p><p class="val">何文田</p></div>
+        </div>
+        <div class="pick-actions">
+          <a class="btn-outline" href="https://hk.centanet.com/findproperty/en/property/In-One_PHASE-IB_Tower-3-3A_High-Floor_FLAT-B_2-Rooms_Ho-Man-Tin_MVD966" target="_blank" rel="noopener">睇詳情（中原地產）</a>
+          <a class="btn-wa wa-link" data-msg="你好 Leo，我想查詢你推介嘅 In One（樓盤編號 MVD966），想了解多啲。" href="https://wa.me/85261822429" target="_blank" rel="noopener">WhatsApp 查詢</a>
+        </div>
+      </article>
+
+      <section class="pick-sec">
+        <h3>租盤</h3>
+        <p class="desc">而家我名下暫時未有租盤放盤。想搵租盤嘅話，WhatsApp 我講低預算同心水地區，我幫你跟進最新盤源，有啱嘅第一時間話你知。</p>
+        <a class="btn-wa wa-link" data-msg="你好 Leo，我想搵租盤，麻煩你幫我跟進最新盤源。" href="https://wa.me/85261822429" target="_blank" rel="noopener">WhatsApp 索取最新租盤</a>
+      </section>
+
+      <section class="pick-sec">
+        <h3>我嘅中原個人專頁</h3>
+        <p class="desc">我跟進緊嘅放盤會喺中原地產個人專頁即時更新，撳入去就睇到最新狀態。</p>
+        <div class="blog-list">
+          <a href="https://hk.centanet.com/findproperty/en/agent-detail/Leo-Chui_47954/buy" target="_blank" rel="noopener">
+            <span class="bt">買盤<small>我名下嘅買盤放盤</small></span>
+            <span class="cnt">1 <span class="arr">→</span></span>
+          </a>
+          <a href="https://hk.centanet.com/findproperty/en/agent-detail/Leo-Chui_47954/rent" target="_blank" rel="noopener">
+            <span class="bt">租盤<small>我名下嘅租盤放盤</small></span>
+            <span class="cnt">0 <span class="arr">→</span></span>
+          </a>
+          <a href="https://hk.centanet.com/findproperty/en/agent-detail/Leo-Chui_47954/info" target="_blank" rel="noopener">
+            <span class="bt">一手新盤<small>經我個人專頁睇一手新盤資料</small></span>
+            <span class="cnt">534 <span class="arr">→</span></span>
+          </a>
+        </div>
+      </section>
+
+      <p class="data-note">資料截至 2026 年 12 月 29 日，售價及放盤狀態以中原地產最新放盤資料為準。</p>
+    </div>
+  </div></section>
+</main>
+
 <!-- ═══ 索取最新傳單：置底欄展開層（不設公開盤源） ═══ -->
 <div class="modal flyer-modal" id="modal-flyer" role="dialog" aria-modal="true" aria-labelledby="flyerTitle" hidden>
   <div class="modal-backdrop" data-close-modal></div>
@@ -727,6 +832,7 @@ footer a{color:var(--green);font-weight:900}
       <a href="#match">已經有計劃</a>
       <a href="#districts">初步了解各區</a>
       <a href="#myths">先睇參考資料</a>
+      <a href="#picks">Leo 推介</a>
       <a href="#flyer">索取最新傳單</a>
     </nav>
   </div>
@@ -760,7 +866,7 @@ $$(".wa-link").forEach(function(a){
 });
 
 /* ── 畫面切換：首頁 / 各區 / 迷思獨立畫面；配對同傳單係彈窗 ── */
-var VIEWS=["home","districts","myths"];
+var VIEWS=["home","districts","myths","picks"];
 var underlying="home", openModalId=null, lastFocus=null;
 function showView(name){
   if(VIEWS.indexOf(name)<0) name="home";
