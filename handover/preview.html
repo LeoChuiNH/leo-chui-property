@@ -1038,7 +1038,10 @@ route();
    結果顯示最多 3 個大區，並標寫細分類（代表地區）。
    地理分區：何文田屬中九龍；啟德、土瓜灣、九龍城以東屬東九龍；紅磡、旺角屬東南九龍。
    Q5（入息／按揭）同 Q7（居住人數）唔影響評分，只入 WhatsApp 預填訊息。
-   唔問工作地點：心儀地區由 Q8 直接揀。 */
+   唔問工作地點：心儀地區由 Q8 直接揀。
+   地點最優先：揀咗嘅大區排喺所有其他評分之前；揀咗嘅大區喺客人
+   呎數範圍無類似成交嗰陣，直接推送最近有類似成交嘅鄰區（見
+   REGION_NEIGHBORS），原區卡有位先保留，最多 3 張。 */
 var QUIZ={
   start:{q:"今次睇樓，主要係想租定買？",hint:"揀一個方向，之後嘅問題會按你嘅需要調整。",
     opts:[["搵租盤","rent"],["買樓置業","buy"]]},
@@ -1213,6 +1216,22 @@ var REGION_BUCKETS={
   "離島區":["NT_RAIL_TOWN","NT_NEW_DEV"]
 };
 var REGION_ORDER=["港島西","港島東","港島南","港島半山區","東九龍","西九龍","中九龍","東南九龍","新界東","新界西","新界北","離島區"];
+/* 鄰近大區（最近行先）：揀咗嘅大區喺客人呎數範圍無類似成交嗰陣，
+   直接推送最近有類似成交嘅鄰區，唔會用估算頂替成交證據。 */
+var REGION_NEIGHBORS={
+  "港島西":["港島半山區","港島東","港島南","西九龍"],
+  "港島東":["港島半山區","港島西","港島南","東九龍"],
+  "港島南":["港島半山區","港島東","港島西"],
+  "港島半山區":["港島西","港島東","港島南"],
+  "東九龍":["中九龍","東南九龍","新界東","西九龍"],
+  "中九龍":["東九龍","東南九龍","西九龍"],
+  "東南九龍":["中九龍","東九龍","西九龍"],
+  "西九龍":["中九龍","東南九龍","新界西"],
+  "新界東":["東九龍","新界北","新界西"],
+  "新界西":["西九龍","新界北","離島區"],
+  "新界北":["新界東","新界西"],
+  "離島區":["新界西","港島西"]
+};
 var SCHOOL_REGIONS=["港島西","港島東","港島半山區","中九龍","東九龍"];
 /* 預算同呎數嘅代表值，只用嚟推算呎價水平嚟調整配對，唔會顯示出嚟 */
 function impliedPsf(){
@@ -1277,41 +1296,82 @@ function matchRegions(){
     return bucketById[bucketId].bucket.reason;
   }
   var selected=(answers[7]||[]).filter(function(r){ return !!REGION_BUCKETS[r]; });
-  var candidates=[];
-  if(selected.length){
-    /* 有心儀大區：只喺揀咗嘅大區入面排，唔會推介揀咗以外嘅地區 */
-    candidates=selected.map(function(label){
-      var ids=REGION_BUCKETS[label];
-      var total=ids.reduce(function(t,id){ return t+scores[id]; },0);
-      var top=ids.slice().sort(function(a,b){
-        return scores[b]-scores[a] || bucketById[a].order-bucketById[b].order;
-      })[0];
-      return {label:label,score:total,bucket:top};
-    });
-  }else{
-    /* 未有定案：8 個意圖桶 rollup 做標準大區，每區以最高分嗰個桶做基礎分 */
-    var best={};
-    BUCKETS.forEach(function(b){
-      b.display.forEach(function(label){
-        if(!best[label]||scores[b.id]>best[label].score)
-          best[label]={label:label,score:scores[b.id],bucket:b.id};
-      });
-    });
-    candidates=REGION_ORDER.filter(function(l){ return !!best[l]; })
-      .map(function(l){ return best[l]; });
+  /* 客人呎數範圍有冇真成交（REGION_TX 喺下面定義，呼叫嗰陣已經入好） */
+  var sizeIdx=currentQuestions()[3].opts.indexOf(answers[3]);
+  function hasRec(label){
+    var d=REGION_TX[label];
+    return !!(d&&d.txBySize&&d.txBySize[sizeIdx]);
   }
-  /* 成交支持調整：基礎分加減成交證據分，先至定排名（見 txSupport）。
-     估算貼近預算嘅地區會升，估算明顯高於預算嘅會跌，唔係淨係顯示參考數字。 */
+  function candidateFor(label){
+    var ids=REGION_BUCKETS[label];
+    var total=ids.reduce(function(t,id){ return t+scores[id]; },0);
+    var top=ids.slice().sort(function(a,b){
+      return scores[b]-scores[a] || bucketById[a].order-bucketById[b].order;
+    })[0];
+    return {label:label,score:total,bucket:top,support:txSupport(label),hasRec:hasRec(label)};
+  }
+  if(selected.length){
+    /* 地點最優先：揀咗嘅大區排喺所有其他評分之前，唔會畀未揀嘅地區
+       憑環境／校網／成交分爬頭。成交支持只用嚟喺揀咗嘅大區之間排先後，
+       同埋決定無類似成交嗰陣推送邊個鄰區。 */
+    var chosen=selected.map(candidateFor).sort(function(a,b){
+      return (b.hasRec?1:0)-(a.hasRec?1:0) ||
+        b.support.adj-a.support.adj || b.score-a.score ||
+        REGION_ORDER.indexOf(a.label)-REGION_ORDER.indexOf(b.label);
+    });
+    var primary=[], kept=[], used={};
+    selected.forEach(function(l){ used[l]=true; });
+    chosen.forEach(function(c){
+      if(c.hasRec){ primary.push(c); return; }
+      /* 揀咗嘅大區無類似成交：直接推送最近有類似成交嘅鄰區，
+         鄰區卡優先佔位，原區卡有位先保留（最多 3 張）。 */
+      /* 最近有類似成交嗰區如果本身已經揀咗，佢張卡已經會出，唔使再推遠啲嘅區 */
+      var near=null, nearestShown=false;
+      (REGION_NEIGHBORS[c.label]||[]).forEach(function(l){
+        if(near||nearestShown||!hasRec(l)) return;
+        if(selected.indexOf(l)>-1) nearestShown=true;
+        else if(!used[l]) near=l;
+      });
+      if(near){
+        used[near]=true;
+        var fb=candidateFor(near);
+        fb.fallbackFor=c.label;
+        primary.push(fb);
+        kept.push(c);
+      }else if(nearestShown){
+        kept.push(c);
+      }else{
+        /* 鄰近大區都無類似成交：照出原區，卡面明寫暫未有對應成交 */
+        primary.push(c);
+      }
+    });
+    return primary.concat(kept).slice(0,3).map(function(p){
+      return {label:p.label,support:p.support,fallbackFor:p.fallbackFor||null,
+        reason:p.fallbackFor
+          ? "你揀嘅"+p.fallbackFor+"暫未有類似成交，最近有類似成交係"+regionTitle(p.label)+"。"
+          : reasonFor(p.label,p.bucket)};
+    });
+  }
+  /* 未有定案：地點中性，8 個意圖桶 rollup 做標準大區，
+     基礎分加成交支持分（有對應成交再加分）定排名。 */
+  var best={};
+  BUCKETS.forEach(function(b){
+    b.display.forEach(function(label){
+      if(!best[label]||scores[b.id]>best[label].score)
+        best[label]={label:label,score:scores[b.id],bucket:b.id};
+    });
+  });
+  var candidates=REGION_ORDER.filter(function(l){ return !!best[l]; })
+    .map(function(l){ return best[l]; });
   candidates.forEach(function(c){
     c.support=txSupport(c.label);
-    c.final=c.score+c.support.adj;
+    c.final=c.score+c.support.adj+(hasRec(c.label)?3:0);
   });
-  var picked=candidates.sort(function(a,b){
+  return candidates.sort(function(a,b){
     return b.final-a.final || b.score-a.score ||
       REGION_ORDER.indexOf(a.label)-REGION_ORDER.indexOf(b.label);
-  }).slice(0,3);
-  return picked.map(function(p){
-    return {label:p.label,reason:reasonFor(p.label,p.bucket),support:p.support};
+  }).slice(0,3).map(function(p){
+    return {label:p.label,reason:reasonFor(p.label,p.bucket),support:p.support,fallbackFor:null};
   });
 }
 /* ── 中原成交參考快照（2026-12-31 查閱中原地區專頁，只作參考，約每星期或更耐更新一次）──
@@ -1545,7 +1605,9 @@ function renderResult(){
       var raw = i===0 ? answers[0] : answers[i];
       return "・"+(i===0?"住宅需求":r[0])+"："+msgText(raw);
     }).join("\n")+
-    "\n・推介地區："+matches.map(function(m){ return regionTitle(m.label); }).join("、");
+    "\n・推介地區："+matches.map(function(m){
+      return regionTitle(m.label)+(m.fallbackFor?"（你揀嘅"+m.fallbackFor+"最近有類似成交）":"");
+    }).join("、");
   $("#quizBox").innerHTML=
     "<div class='q-top'><span class='count'>11 / 11 · 完成</span><span>你嘅配對結果</span></div>"+
     "<div class='q-bar'><i style='width:100%'></i></div>"+
